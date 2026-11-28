@@ -305,7 +305,7 @@ table.mx tr.sec td{background:var(--surface2);font-weight:600;font-size:12px;pad
 
 <div class="app">
 <header class="top">
-  <h1>Scheda DCM</h1>
+  <h1>Scheda DCM <span id="verlbl" style="font-size:12px;font-weight:400;color:var(--muted)"></span></h1>
   <div class="hfields">
     <label>Codice paziente <input id="pid" placeholder="es. 2026-014" autocomplete="off"></label>
     <label>Data <input id="vdate" type="date"></label>
@@ -429,7 +429,7 @@ const CGRP=DATA.cgrp, CDX=DATA.cdx, CCLS=DATA.ccls, CPAR=DATA.cpar, CIDS=DATA.ci
 const DEF_M = Object.fromEntries(ALL.map(i=>[i.id,[...i.m]]));
 const DEF_MW = Object.fromEntries(ALL.map(i=>[i.id,{...i.mw}]));
 /* ---------- versione della scheda e impronta della matrice ---------- */
-const APP_VER='81', APP_BUILD='8911555d';
+const APP_VER='81', APP_BUILD='9759ccbd';
 function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0 } return h.toString(16).padStart(8,'0') }
 function mxKey(mw,conds){ return JSON.stringify([conds,ALL.map(i=>[i.id,Object.entries(mw[i.id]||{}).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])])]) }
 const MX_DEF=fnv(mxKey(DEF_MW,DATA.conds));
@@ -2314,6 +2314,7 @@ function lkFoglioSend(){ const t=lkFoglioText(), s=LK_FOGLIO.t;
 function lkFoglioBtns(){ return `<div class="sumsec">Foglio per il paziente: esercizi e consigli per casa</div><div class="small" style="margin:2px 0 6px">Testo generico, senza dati del paziente. «Invia» apre la condivisione del tablet (scegli l'app di posta) o il programma di posta.</div><div class="qopts"><button class="chipb" data-lkfg="print">Stampa il foglio</button><button class="chipb" data-lkfg="send">Invia per email</button></div>` }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-lkfg]'); if(!b) return; e.preventDefault(); b.dataset.lkfg==='print'?lkFoglioPrint():lkFoglioSend() });
 
+document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('verlbl'); if(e) e.textContent='v'+APP_VER+' · build '+APP_BUILD});
 function setTab(t){
   S.tab=t;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
