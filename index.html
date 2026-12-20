@@ -177,6 +177,25 @@ details.drv,details.a4map{border:1px dashed var(--line);border-radius:8px;paddin
 textarea.big{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:10px}
 .outgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
 .sumsec{font-weight:600;margin-top:10px}
+.plsyn{border:2px solid var(--accent);border-radius:12px;padding:12px 14px;margin:4px 0 12px;background:var(--surface)}
+.plh{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:6px}
+.pldx{font-size:17px;font-weight:600}.plpr{font-weight:400;font-size:13px;color:var(--muted)}
+.plgrid{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin-top:10px}.plk{font-weight:600;color:var(--muted);font-size:13px;padding-top:6px}
+.plbase{font-size:13px;background:var(--bg);border-radius:8px;padding:7px 10px}.plrows{display:flex;flex-direction:column;gap:6px}
+.pltrow{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;width:100%}
+.pltrow:hover{border-color:var(--accent)}.pltn{font-weight:600;flex:0 0 150px}.plw{flex:1;font-size:13px}
+.plb{flex:0 0 172px;text-align:center;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.plon{background:#dff1e6;color:#2e7d4f}.plopt{background:#fbf0d4;color:#8a5f00}.pllater{background:var(--accent-soft);color:var(--accent)}.plno{background:#eceff1;color:#5b6770}
+.plsrc{color:var(--muted);font-size:11.5px}.ploth{font-size:12px;color:var(--muted)}
+.plnext{background:var(--accent-soft);border-radius:8px;padding:7px 10px;font-size:13px}
+.plcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--surface)}
+.plct{display:flex;gap:8px;align-items:center;margin-bottom:6px}.plf{display:grid;grid-template-columns:180px 1fr;border-top:1px solid var(--line)}
+.plf>div{padding:5px 8px;border-bottom:1px solid var(--line);font-size:13px}.plfk{font-weight:600}
+.pllac{display:inline-block;background:var(--warn-soft);color:var(--warn);font-weight:700;font-size:11px;border-radius:4px;padding:0 5px;margin-right:4px}
+.pldis{display:inline-block;background:#fbf0d4;color:#8a5f00;font-weight:700;font-size:11px;border-radius:4px;padding:0 5px;margin-right:4px}
+.plcal{width:100%;border-collapse:collapse;font-size:13px}.plcal td,.plcal th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}.plcal th{color:var(--muted)}
+details.plcalc{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:12px 0}details.plcalc>summary{cursor:pointer}details.pldet{margin-top:8px}
+@media (max-width:640px){.plgrid{grid-template-columns:1fr}.plk{padding-top:0}.plf{grid-template-columns:1fr}.plfk{border-bottom:0!important}.pltrow{flex-wrap:wrap}.pltn{flex-basis:100%}.plb{flex:0 0 auto}.plw{flex-basis:100%}}
 .lkbox{border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin:12px 0;background:var(--surface)}
 ul.l{margin:4px 0 8px;padding-left:18px}
 .toast{font-size:14px;font-weight:600;color:var(--ok);margin-left:8px;padding:4px 10px;border-radius:6px;background:var(--surface2)}
@@ -356,6 +375,7 @@ table.mx tr.sec td{background:var(--surface2);font-weight:600;font-size:12px;pad
     </section>
 
     <section id="p-esito" class="panel" hidden>
+      <div id="plan103"></div>
       <div class="outgrid">
         <div id="outhyp"></div>
         <div>
@@ -441,7 +461,7 @@ const CGRP=DATA.cgrp, CDX=DATA.cdx, CCLS=DATA.ccls, CPAR=DATA.cpar, CIDS=DATA.ci
 const DEF_M = Object.fromEntries(ALL.map(i=>[i.id,[...i.m]]));
 const DEF_MW = Object.fromEntries(ALL.map(i=>[i.id,{...i.mw}]));
 /* ---------- versione della scheda e impronta della matrice ---------- */
-const APP_VER='102', APP_BUILD='196a3447';
+const APP_VER='103', APP_BUILD='75e7a5c9';
 function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0 } return h.toString(16).padStart(8,'0') }
 function mxKey(mw,conds){ return JSON.stringify([conds,ALL.map(i=>[i.id,Object.entries(mw[i.id]||{}).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])])]) }
 const MX_DEF=fnv(mxKey(DEF_MW,DATA.conds));
@@ -1415,6 +1435,7 @@ function report(c){
     if(S.cid&&allCases()[S.cid]){ const sv=allCases()[S.cid].ver; if(!sv||sv.app!==now.app||sv.mx!==now.mx) P('Attenzione: il caso era stato salvato con '+verTxt(sv)+'. Le percentuali possono essere diverse da quelle viste allora.',8,true) } }
   P((S.pid?'Paziente (codice): '+S.pid+'   ':'')+(S.eta?'Età: '+S.eta+' anni   ':'')+(S.sex?'Sesso: '+S.sex+'   ':'')+'Data: '+S.date,10);
   P('');
+  plReport(P,c);
   if(c.rf.length){P('RED FLAG (DCM da escludere, approfondimento medico)',11,true);c.rf.forEach(r=>P(' - '+r.label))}
   P('Orientamento diagnostico'+(c.prov?' (provvisorio, dati insufficienti)':''),12,true);
   if(!c.top.length) P(' Nessun segno positivo inserito.');
@@ -1460,16 +1481,259 @@ function report(c){
   return R;
 }
 function reportText(c){return report(c).map(r=>r[0]).join('\n')}
+/* ---------- v103: pagina Esito con sintesi e piano terapeutico strutturato ----------
+   Proposta «[SCH] Proposta v103 - dashboard finale con sintesi e piano terapeutico strutturato (20-12)», approvata da Gionata il 20/12/2026
+   (struttura con diagnosi guida; D1-D5 come raccomandate). Solo presentazione: punteggi, percentuali e profili invariati.
+   Contenuti dai documenti finali 03 (artralgia v2), 06 (disco v3), 07 (artrosi v3), 11 (muscolari v5), esercizi (16-12), bite (25-11, B969).
+   [L] = lacuna della letteratura del progetto; [D] = discordanza dichiarata; ⚑ = in attesa dei revisori. */
+const PL_ORDER=['lock','oa','clk','ar','d2','mu','d7','d1'];
+const PL_NAME={lock:'dislocazione del disco senza riduzione con limitazione',oa:'artrosi (DJD)',clk:'dislocazione del disco con riduzione con artralgia o blocchi',ar:'artralgia',d2:'click fastidioso (dislocazione con riduzione)',mu:'disordini muscolari',d7:'dislocazione senza riduzione senza limitazione',d1:'click senza dolore né fastidio'};
+const PL_ST={on:['plon','● Indicata ora'],opt:['plopt','◆ Opzione da condividere'],later:['pllater','○ Non ora'],no:['plno','✕ Non indicata']};
+const PL_T={ex:'Fisioterapia ed esercizi',fans:'FANS',bite:'Bite',art:'Artrocentesi'};
+const PL_PAR='Dolore medio (NRS 0-10): −30% = miglioramento importante, −50% sostanziale (B381, B382).\nApertura senza dolore, massima e assistita (mm): variazione reale 9 mm con misura singola, 6 mm con misure ripetute dello stesso esaminatore (B383); 4-6 mm negli studi più recenti (B630, B631).\nLateralità destra e sinistra: variazione reale ≥3 mm (B630); nuova asimmetria ≥3 mm o lateralità <7 mm = avviso, non criterio di esito.\nEnd feel: solo orientamento. [L] Non validato come misura di esito: registrarlo per validarlo nel tempo.\nFunzione JFLS-8 (B001); giudizio del paziente PGIC (B382); aderenza (diario).';
+const PL_SENT='Sospendere e rivalutare se: blocco nuovo, dolore acuto, vertigini (B1428, livello 4); dolore a riposo che cresce per più di 1 settimana o segni infiammatori (livello 5).';
+const PL_RULE='Regola del dolore durante l\'esercizio: [L] non decisa (senza dolore, fino al primo dolore o ≤3/10: mai confrontate; B1383, B1437, B1380) ⚑.';
+const PL_MANT='Dolore e funzione stabili da 4 settimane: 1 volta al giorno o al bisogno (livello 5); Schiffman passa a 1 volta al giorno dopo 6 mesi (B504, livello 2).';
+const PL_FSAFE='Proposta del progetto (schema di sicurezza): ibuprofene 400-600 mg 3 volte al giorno per 7 giorni, oppure paracetamolo 1 g 4 volte al giorno (B812, livello 5). Le dosi degli studi sono esempi, non prescrizioni: dose e controindicazioni secondo la scheda tecnica e il paziente.';
+const PL_FSEC='Gastroprotezione nei pazienti a rischio (B812, livello 5); mai insieme a oppioidi (B109, forte contro).';
+const PL_FRIP='Solo nelle riacutizzazioni (B812, livello 5). [L] Quante volte all\'anno e a che distanza: nessun dato.';
+const PL_FEFF='Dolore medio −30% a fine ciclo (B381). [L] Momento della verifica specifico per i FANS: nessun dato (sollievo atteso in circa 1 settimana, B671).';
+const PL_FDIS='[D] B109 è condizionata contro i FANS (da soli o con cortisone) nel dolore cronico da DCM: la proposta riguarda cicli brevi, non la terapia del dolore cronico.';
+const PL_BTYPE='Rigido, a copertura completa, superficie piatta con contatti puntiformi uniformi; guida canina o bilanciata indifferente (B120, B421, B427, B428, B876). Mai morbido o parziale nel dolore articolare (B812, B816, livello 5).';
+const PL_BORE='Solo di notte: il bite rigido notturno fa meglio dell\'uso 24 ore su 24 (B887, livello 1 con AMSTAR 2 basso; B812, B816). [D] B969 propone tempo pieno anche ai pasti (qualità AGREE bassa: non usato come fonte di regole).';
+const PL_BSTOP='Nessun cambiamento dei sintomi a 6-8 settimane; sintomi risolti; effetti avversi (modifiche dell\'occlusione, morso aperto posteriore, mobilità o spostamento dei denti, carie e problemi parodontali; B969, B853, B871). [L] Svezzamento graduale o diretto: nessun dato.';
+const PL_BCTRL='Alla consegna; nelle prime settimane ogni 1-2 settimane per gli aggiustamenti (B969, livello 5); rivalutazione a 6-8 settimane; poi a 3 mesi (documenti 06 e 07, livello 5) ⚑.';
+const PL_BVIS='Ore di uso effettive; dolore e apertura; contatti sul bite uniformi e bilaterali; occlusione senza bite al risveglio; effetti avversi; integrità e igiene del bite (livello 5; B969 per gli effetti avversi).';
+const PL_BCONS='Adattamento preciso senza basculamento; ritenzione adeguata, facile da inserire e togliere; superficie liscia senza bordi taglienti; nessuna interferenza con lingua, guance e labbra; contatti con l\'arcata antagonista come da progetto (puntiformi, uniformi, bilaterali, guida prevista); istruzioni scritte su uso, igiene e conservazione (B969, livello 5, solo aspetti tecnici).';
+const PL_AINJ='Lavaggio semplice con Ringer lattato o fisiologica, senza farmaci (B537: nessun adiuvante superiore). [L] Volume: nessun dato affidabile (60 ml in B556, 10-50 ml in B690, almeno 100 ml come opinione in B537; B983 non utilizzabile dopo la lettura per intero).';
+const PL_AADJ='Cortisone: condizionata contro (artralgia: nessun beneficio, eventi avversi 59% contro 24%; B613, B958, B917). Acido ialuronico: nessuna raccomandazione, probabilmente nessun beneficio (B675, B676, B716); B109 condizionata contro. PRP e i-PRF: nessuna raccomandazione di routine (B681, B707, certezza molto bassa).';
+const PL_AAFT='Esercizi da subito (vedi Fisioterapia). [L] FANS dopo: nessuno schema standard (tenoxicam 2 giorni in B1379, co-intervento). [L] Bite dopo: nessuno studio confronta bite sì/no (in B1379 tutti con bite rigido per 3 mesi, non testato): si segue l\'indicazione al bite della diagnosi; nessun ARS dopo l\'artrocentesi nell\'adulto (livello 5) ⚑.';
+const PL_AEFF='Dolore medio −30% (soglia di rilevanza 12 mm su VAS 100, B683); apertura: variazione reale ≥9 mm, ma l\'artrocentesi la cambia poco (+2,4 mm, B683).';
+const PL_ACTRL='Dolore, apertura e funzione il giorno della prima seduta (B690, livello 4); controlli a 1 e 3 mesi (livello 5) ⚑.';
+const PL_AREP='Una seduta; se si fa un ciclo, rivalutare dopo la terza (la quarta non aggiunge nulla, B690, livello 4). Ritrattamenti nel 31% a 5 anni (B735, livello 3). [L] Quando ripetere: nessun dato.';
+const PL_AAE='Gonfiore; paresi transitoria del facciale da anestetico (10% in B552; 5 su 95 in B736). Consenso informato.';
+const PL_AIMG='RMN di controllo: non serve a giudicare la risposta. CBCT (artrosi): non prima di 6-12 mesi e solo se cambia la decisione; non per giudicare un\'infiltrazione (B692, B712, B715, B753).';
+const PL_ADIS='[D] B109 è condizionata contro l\'artrocentesi nelle DCM croniche prese insieme (confronto con sham).';
+const PL_ANO=[['Indicazione','Non indicata in questa diagnosi (B109 condizionata contro l\'artrocentesi nelle DCM croniche prese insieme).','B109']];
+const PL_FNO=[['Indicazione','Non indicata: nessun dolore da trattare (documento 06, livello 5).','']];
+const PL_BNOCLK=[['Indicazione','Condizionata contro per il solo click: il click resta quasi sempre (scompare nel 17-30%); le linee guida non lo indicano per i soli rumori.','B855 (2), B812, B816 (5)']];
+
+const PL={
+ mu:{ex:{s:'on',w:'Programma I di Lindfors · 3 volte al giorno · 3 mesi',src:'Forte a favore (B109) · B1361 (2), B1456 (2)',
+      f:[['Quali esercizi','Programma I: rilassamento e posizione di riposo → movimenti liberi (apertura, lateralità destra e sinistra, protrusione) ×10 → stessi movimenti, più la chiusura, contro la leggera resistenza di due dita ×10 → stretching con le dita in apertura 2-3 volte. Esercizi cervicali se c\'è dolore al collo (B1397, B1398).','B1361 (2), B1360 (5)'],
+         ['Sedute','3 volte al giorno; 2 da valutare (solo 4 pazienti su 28 ci riuscivano 3 volte) ⚑','B1361 (2)'],
+         ['Durata','3 mesi','B1361 (2)'],
+         ['Fisioterapia supervisionata','Esercizi e stretching supervisionati e terapia manuale dei trigger point: forte a favore; esercizio posturale se c\'è una componente cervicale. [L] Numero di sedute: nessun dato.','B109'],
+         ['Regola del dolore',PL_RULE,''],['Parametri da monitorare',PL_PAR,''],['Segnali sentinella',PL_SENT,''],
+         ['Controlli e criteri','Rivalutare a 3 settimane: calo del dolore <35% = cambiare o aggiungere terapia; calo ≥55% in due controlli = successo, 6 settimane a casa e controllo finale.','B1456 (2)'],
+         ['Mantenimento',PL_MANT,'']]},
+     fans:{s:'no',w:'Condizionata contro come terapia della mialgia; al massimo uso breve nelle riacutizzazioni, con decisione condivisa',src:'B109, B119 (1)',
+      f:[['Indicazione','Condizionata contro come terapia: FANS −0,76 cm su VAS 10 (certezza bassa); paracetamolo non diverso dal placebo; miorilassanti al massimo pochi giorni.','B109, B119 (1); B1187 (5)'],['Se usati',PL_FSAFE,'B812'],['Sicurezza',PL_FSEC,'']]},
+     bite:{s:'later',w:'Seconda linea condivisa, solo per i sintomi, se a 4-6 settimane la risposta è parziale',src:'Condizionata contro come trattamento iniziale (B109, B119)',
+      f:[['Indicazione','Condizionata contro come trattamento iniziale; opzione condivisa di seconda linea, solo per i sintomi.','B109, B119 (1), B1201'],['Quando','Se a 4-6 settimane la risposta è parziale; sempre in aggiunta all\'autogestione e agli esercizi.','Documento 11, sez. 10.4'],
+         ['Tipo',PL_BTYPE,''],['Spessore','[L] Nei disordini muscolari nessun dato (solo un modello teorico: carico sull\'ATM minimo con rialzo minimo).','B426'],['Ore al giorno',PL_BORE,''],
+         ['Durata','[L] Nei disordini muscolari nessun dato; di norma non oltre 6 mesi (B969, livello 5).',''],['Obiettivi','Dolore medio −30%, PGIC favorevole.','B381, B382'],['Quando sospendere',PL_BSTOP,''],['Controlli',PL_BCTRL,''],['Ai controlli',PL_BVIS,''],['Alla consegna',PL_BCONS,'']]},
+     art:{s:'no',w:'Non indicata nei disordini muscolari',src:'B109',f:PL_ANO}},
+ ar:{ex:{s:'on',w:'Fase A o B secondo il dolore a riposo · 8 settimane',src:'Forte a favore (B109) ⚑ · B1437 (2), B1377 (4)',
+      f:[['Quali esercizi','Fase A (dolore a riposo): rilassamento, dieta morbida, piccole lateralità senza dolore fino a 50 al giorno, calore 10-20 minuti 3-4 volte al giorno, niente stiramenti. Fase B (dolore solo nella funzione): programma I senza stretching passivo; se l\'apertura resta limitata, apertura passiva fino al primo dolore 10 s × 5, 4 volte al giorno.','B1377 (4), B284 (5), B1437 (2), B1360 (5)'],
+         ['Durata','8 settimane (fase B)','B1437 (2, pilota)'],['Fisioterapia supervisionata','Insegnare in seduta e ricontrollare a 2-4 settimane. [L] Numero di sedute: nessun dato.','Documento 03'],
+         ['Regola del dolore',PL_RULE,''],['Parametri da monitorare',PL_PAR,''],['Segnali sentinella',PL_SENT,''],['Controlli','2-4 settimane (tecnica e aderenza); 6-8 settimane (effetto).','B1360 (5); documento 03'],['Mantenimento',PL_MANT,'']]},
+     fans:{s:'opt',w:'Solo nelle fasi più dolorose, 1-3 settimane: ibuprofene 400-600 mg × 3 (o paracetamolo 1 g × 4)',src:'Condizionata a favore · B672 (2), B812 (5)',
+      f:[['Indicazione','Condizionata a favore, solo supporto breve nelle fasi più dolorose.','B672, B959 (2)'],['Farmaco e schema',PL_FSAFE+' Negli studi: naprossene 500 mg × 2 meglio del placebo (B672); diclofenac uguale al placebo nel dolore articolare (B959).',''],
+         ['Durata','1-3 settimane.','Documento 03 (5)'],['Insieme a','Sempre con educazione ed esercizi, non al loro posto.','B545, B714 (2)'],['Come valutarne l\'efficacia',PL_FEFF,''],['Ripetere?',PL_FRIP,''],['Sicurezza',PL_FSEC,''],['Discordanza',PL_FDIS,'']]},
+     bite:{s:'later',w:'Rivalutare a 6-8 settimane se il dolore persiste, soprattutto con serramento notturno',src:'Condizionata contro come prima linea (B626, B961)',
+      f:[['Indicazione','Condizionata contro come prima linea (nessun beneficio rispetto a nessun trattamento; nessun vantaggio aggiunto agli esercizi a 1 mese); opzione condivisa in seconda battuta. Alternativa equivalente: bite prefabbricato anteriore (B912). Mai bite «di decompressione» (B589).','B626, B961, B912 (2)'],
+         ['Quando','Dopo 6-8 settimane di prima linea se il dolore persiste, soprattutto con serramento notturno; sempre in aggiunta, non al posto.','Documento 03 (5)'],['Tipo',PL_BTYPE,''],['Spessore','Circa 4 mm nel dolore articolare.','B812, B816 (5)'],['Ore al giorno',PL_BORE,''],
+         ['Durata','Prova di almeno 3 mesi; rivalutare a 6-8 settimane e sospendere se non cambia i sintomi; di norma non oltre 6 mesi.','B812, B816, B969 (5)'],['Obiettivi','Dolore medio −30%, PGIC favorevole.','B381, B382'],['Quando sospendere',PL_BSTOP,''],['Controlli',PL_BCTRL,''],['Ai controlli',PL_BVIS,''],['Alla consegna',PL_BCONS,'']]},
+     art:{s:'later',w:'Decidere a circa 3 mesi se il dolore non è sceso del 30% (opzione già dopo 6-12 settimane se resta importante)',src:'Condizionata a favore come seconda linea · B683, B911 ⚑',
+      f:[['Quando decidere','Se il dolore resta importante dopo 6-12 settimane di prima linea ben condotta; decisione formale a circa 3 mesi se il dolore non è sceso del 30%. Beneficio atteso: sollievo più rapido (−14,5 mm su 100 a 1-3 mesi), piccolo o nullo oltre 6 mesi; apertura invariata.','B683 (1), B911/B737 (2), B684 (2)'],
+         ['Imaging prima','RMN prima della procedura.','Documento 03 (5)'],['Che cosa iniettare',PL_AINJ,''],['Infiltrazioni aggiunte',PL_AADJ,''],['Dopo',PL_AAFT,''],['Efficacia',PL_AEFF,''],['Controlli',PL_ACTRL,''],['Ripetere',PL_AREP,''],['Imaging dopo',PL_AIMG,''],['Eventi avversi',PL_AAE,''],['Discordanza',PL_ADIS,'']]}},
+ clk:{ex:{s:'on',w:'Apertura controllata senza click 20 ripetizioni × 3 al giorno + isometrici · 30 giorni - 3 mesi',src:'Condizionata a favore · B856, B855 (2)',
+      f:[['Quali esercizi','Apertura lenta con la lingua al palato, allo specchio sulla linea mediana, senza click; isometrici leggeri in apertura e protrusione 10 s × 10. Con blocchi intermittenti (D4): apertura in leggera protrusione senza far scattare il click, 5 minuti dopo i pasti.','B856, B855 (2), B1360 (5)'],
+         ['Sedute','20 ripetizioni, 3 volte al giorno.','B856 (2)'],['Durata','Da 30 giorni a 3 mesi.','B856, B855 (2)'],['Fisioterapia supervisionata','Circa 10 sedute se l\'aderenza a casa è scarsa (con i soli esercizi a casa un terzo di abbandoni).','B855 (2)'],
+         ['Regola del dolore',PL_RULE,''],['Parametri da monitorare',PL_PAR+'\nFastidio del click (NRS 0-10): proposta −30% (trasposizione non validata, B855) ⚑. Blocchi negli ultimi 30 giorni (diario).',''],['Segnali sentinella',PL_SENT+' Blocco con limitazione: passare al percorso senza riduzione e alla RMN.',''],
+         ['Obiettivo','Meno fastidio e dolore, non far sparire il click: scompare all\'esame solo nel 17-30%; il click residuo non è un fallimento.','B855, B856 (2)'],['Controlli','2-4 settimane (supervisione); 6-8 settimane.','B855; documento 06'],['Mantenimento',PL_MANT,'']]},
+     fans:{s:'opt',w:'Con dolore: naprossene 500 mg × 2 negli studi; proposta: schema di sicurezza, ciclo breve',src:'Condizionata a favore · B672 (2)',
+      f:[['Indicazione','Condizionata a favore con artralgia o blocchi dolorosi.','B672 (2)'],['Farmaco e schema',PL_FSAFE+' Negli studi: naprossene 500 mg × 2 per 6 settimane (responder 82% contro 36% del placebo); celecoxib non migliore del placebo.','B672 (2)'],
+         ['Durata','Ciclo breve (6 settimane nello studio).','B672'],['Insieme a','Con educazione, esercizi ed eventuale bite.',''],['Come valutarne l\'efficacia',PL_FEFF,''],['Ripetere?',PL_FRIP,''],['Sicurezza',PL_FSEC,''],['Discordanza',PL_FDIS,'']]},
+     bite:{s:'opt',w:'Bite rigido notturno di stabilizzazione, solo per il dolore, decisione condivisa; rivalutare a 6-8 settimane',src:'Condizionata a favore · B827, B887 (1), B876 (2)',
+      f:[['Indicazione','Condizionata a favore, decisione condivisa, solo per il dolore. [D] B109 condizionata contro i bite nelle DCM croniche; B112 a favore.','B827, B887 (1), B876 (2); B109, B112'],
+         ['Quando','Dalla prima visita come opzione, insieme agli esercizi.','Documento 06'],['Tipo',PL_BTYPE,''],['Spessore','Circa 4 mm nel dolore articolare.','B812, B816 (5)'],['Ore al giorno',PL_BORE,''],
+         ['Durata','Rivalutare a 6-8 settimane e sospendere se non cambia i sintomi; prova fino a 3 mesi; di norma non oltre 6 mesi.','Documento 06; B812, B816, B969 (5)'],['Obiettivi','Dolore −30%; non far sparire il click.','B381; B855'],['Quando sospendere',PL_BSTOP,''],['Controlli',PL_BCTRL,''],['Ai controlli',PL_BVIS,''],['Alla consegna',PL_BCONS,''],
+         ['Bite di riposizionamento anteriore (ARS)','Condizionata contro come prima linea. In seconda battuta: solo notturno per 4-8 settimane, occlusione registrata alla consegna e controllata a ogni visita, sospensione se al risveglio il contatto posteriore resta alterato per più di 1 ora. [D] B969 propone 24 ore su 24 per 3 mesi.','B827, B828, B416, B849; B853, B871; decisione di Gionata (08/12)']]},
+     art:{s:'later',w:'Nessuna raccomandazione; da valutare solo dopo ≥3 mesi di prima linea fallita, per invio',src:'B826, B870 (certezza molto bassa)',
+      f:[['Quando decidere','Nessuna raccomandazione nella dislocazione con riduzione; solo dopo almeno 3 mesi di prima linea fallita con dolore persistente o blocchi frequenti, e per invio.','B826, B870'],['Imaging prima','RMN prima della procedura.','Documento 06'],['Che cosa iniettare',PL_AINJ,''],['Infiltrazioni aggiunte',PL_AADJ,''],['Dopo',PL_AAFT,''],['Controlli',PL_ACTRL,''],['Discordanza',PL_ADIS,'']]}},
+ d2:{ex:{s:'on',w:'Apertura controllata senza click 20 ripetizioni × 3 al giorno + isometrici · 30 giorni - 3 mesi',src:'Condizionata a favore · B856, B855 (2)',f:null},
+     fans:{s:'no',w:'Non indicata: nessun dolore da trattare',src:'Documento 06',f:PL_FNO},
+     bite:{s:'no',w:'Non per il solo click: scompare nel 17-30%',src:'Condizionata contro · B855, B812, B816',f:PL_BNOCLK},
+     art:{s:'no',w:'Non indicata',src:'Documento 06',f:[['Indicazione','Non indicata per il click senza dolore.','Documento 06']]}},
+ d1:{ex:{s:'no',w:'Nessun esercizio: informazione e rassicurazione',src:'Forte contro le terapie attive (regola di sicurezza) · B879 (4)',f:[['Indicazione','Click senza dolore né fastidio rilevante: nessuna terapia attiva; la dislocazione con riduzione si trova in circa un terzo delle persone senza disturbi.','B839, B836, B837, B879; B071, B847']]},
+     fans:{s:'no',w:'Non indicata',src:'Documento 06',f:PL_FNO},
+     bite:{s:'no',w:'Non per il solo click',src:'Condizionata contro · B855, B812, B816',f:PL_BNOCLK},
+     art:{s:'no',w:'Non indicata',src:'Documento 06',f:[['Indicazione','Non indicata.','Documento 06']]}},
+ lock:{ex:{s:'on',w:'Stiramento di Haketa: 30 s × 3 = 1 serie, 4 serie al giorno · 8 settimane',src:'Condizionata a favore · B547, B545 (2)',
+      f:[['Quali esercizi','Riscaldamento con piccoli movimenti; polpastrelli sugli incisivi inferiori, trazione lenta verso il basso fino al primo dolore sul lato colpito, tenere 30 s. Alternativa: apertura a forbice di Yuasa 10 s × 10, 4 volte al giorno con FANS, per 2-4 settimane.','B547 (2), B545 (2)'],
+         ['Sedute','3 stiramenti = 1 serie; 4 serie al giorno (dopo i pasti e la sera).','B547 (2)'],['Durata','8 settimane (Yuasa 2-4).','B547, B545'],
+         ['Fisioterapia supervisionata','Di routine condizionata contro (nessun beneficio aggiunto all\'informazione); utile per insegnare gli esercizi; se si fa, stop quando non porta più miglioramenti, dopo almeno 5 sedute.','B506 (2), B1365 (4)'],
+         ['Parametri da monitorare',PL_PAR,''],['Segnali sentinella',PL_SENT,''],['Obiettivo','Apertura senza dolore: +11,3 mm in 8 settimane con Haketa (contro 5,9 mm con il bite).','B547 (2)'],
+         ['Controlli','[D] A 1 e 3 settimane secondo Kurita (B1475, abstract) oppure a 2-4 settimane secondo il documento 06 ⚑; poi 6-8 settimane.','B1475 (4); documento 06'],['Dopo artrocentesi','Esercizi da subito, 3 volte al giorno per 6 settimane, evitando i movimenti dolorosi.','B1379 (3)'],['Mantenimento',PL_MANT,'']]},
+     fans:{s:'on',w:'Ciclo di 2-8 settimane insieme agli esercizi; proposta: ibuprofene 400-600 mg × 3',src:'Condizionata a favore · B545, B546, B504 (2)',
+      f:[['Indicazione','Condizionata a favore, insieme agli esercizi.','B545, B546, B504 (2)'],['Farmaco e schema',PL_FSAFE+' Negli studi sul blocco: ibuprofene, diclofenac 25 mg × 3 con gastroprotettore, ampiroxicam 27 mg × 1. In opzione (scheda dalla v94, decisione di Gionata): metilprednisolone orale a scalare per 6 giorni prima dei FANS (fonte specifica da ricontrollare ⚑).','B504, B545, B546 (2)'],
+         ['Durata','2-8 settimane; sospensione entro 2 mesi.','B504, B545, B546'],['Insieme a','Con gli esercizi dall\'inizio (FANS + esercizi meglio del non trattamento).','B545 (2)'],['Come valutarne l\'efficacia',PL_FEFF,''],['Ripetere?',PL_FRIP,''],['Sicurezza',PL_FSEC,''],['Discordanza',PL_FDIS,'']]},
+     bite:{s:'no',w:'Non nella prima linea: più peggiorati con il bite (40% contro 16%), peggiore degli esercizi per l\'apertura',src:'Condizionata contro · B540, B546, B547 (2)',
+      f:[['Indicazione','Condizionata contro come prima linea: nessun beneficio contro il non trattamento, peggiore degli esercizi per l\'apertura.','B540, B546, B547 (2)'],['ARS','No nell\'adulto con blocco; eccezione solo nel giovane con blocco recente e artrosi iniziale (fuori dalla popolazione adulta del progetto).','B692 (2)']]},
+     art:{s:'later',w:'Decidere a 4-8 settimane se dolore o limitazione restano importanti',src:'Condizionata a favore come seconda linea · B553, B510; B1475 ⚑',
+      f:[['Quando decidere','Dopo 4-8 settimane di prima linea ben condotta senza risposta (dolore o limitazione importanti); B816: al più tardi dopo 6 settimane. [D] Kurita passa all\'artrocentesi già se a 1 e 3 settimane il dolore resta >34/100 e l\'apertura <35 mm senza miglioramento (abstract) ⚑. Accelera il recupero; a 12 mesi l\'esito non è migliore degli esercizi.','B553, B510 (2); B816 (5); B1475 (4)'],
+         ['Blocco recente (D5)','Entro 4 settimane: sblocco manuale ± artrocentesi come opzione (ricattura del disco 92% entro 1 mese, 29% oltre 3 mesi; vantaggio clinico non dimostrato). Sotto i 25 anni con apertura <25 mm: invio urgente.','B555; B812 (5)'],
+         ['Imaging prima','RMN (indicata); CBCT se si sospetta artrosi o prima di artroscopia o chirurgia.','Documento 06'],['Che cosa iniettare',PL_AINJ,''],['Infiltrazioni aggiunte',PL_AADJ,''],['Dopo',PL_AAFT,''],['Efficacia','Apertura senza dolore 35-40 mm o più; dolore −30%.','B383, B381'],['Controlli',PL_ACTRL+' Nel blocco Kurita controlla a 1 e 3 settimane (B1475).',''],['Ripetere',PL_AREP,''],['Imaging dopo',PL_AIMG,''],['Eventi avversi',PL_AAE,''],
+         ['Invio al chirurgo','Dolore o limitazione invalidanti dopo 3-6 mesi di conservativo ben condotto, seconda linea compresa; meno del 10% dei blocchi ci arriva.','B549, B504, B812'],['Discordanza',PL_ADIS,'']]}},
+ d7:{ex:{s:'no',w:'[L] Nessuno studio; senza dolore nessun programma dedicato',src:'Proposta (livello 5) ⚑',f:[['Indicazione','[L] Nessuno studio sugli esercizi con apertura assistita ≥40 mm. Con dolore articolare valgono gli esercizi dell\'artralgia, con dolore muscolare quelli dei muscolari; senza dolore informazione sulla prognosi e nessun programma.','Proposta (livello 5) ⚑']]},
+     fans:{s:'no',w:'Non indicata senza dolore',src:'Documento 06',f:PL_FNO},
+     bite:{s:'no',w:'[L] Nessuna prova specifica',src:'Proposta (livello 5)',f:[['Indicazione','[L] Nessuna prova specifica: segue la diagnosi del dolore associato, se c\'è.','Proposta (livello 5)']]},
+     art:{s:'no',w:'Non indicata senza dolore o limitazione',src:'Documento 06',f:[['Indicazione','Non indicata senza dolore o limitazione.','Documento 06']]}},
+ oa:{ex:{s:'on',w:'Programma domiciliare di Macías-Hernández · 1 volta al giorno, 3-5 giorni alla settimana · 6 mesi',src:'Forte a favore (B109, B812) · B702 (4), B714 (2)',
+      f:[['Quali esercizi','Calore → automassaggio intraorale ×10 → stretching della guancia e apertura massima senza dolore 10 s × 3 → mobilità libera in apertura, protrusione e lateralità ×10 → isometrici 3 × 10 s. Alternativa: Liu (postura, stretching, rinforzo, coordinazione allo specchio; 2 volte al giorno per 12 settimane).','B702 (4), B703 (3)'],
+         ['Sedute','1 volta al giorno, 3-5 giorni alla settimana.','B702 (4)'],['Durata','6 mesi; non giudicare l\'insuccesso prima di 10-12 settimane.','B702, B1477 (4)'],['Fisioterapia supervisionata','Terapia manuale da parte del fisioterapista se disponibile. [L] Numero di sedute: nessun dato.','B109, B812'],
+         ['Regola del dolore',PL_RULE,''],['Parametri da monitorare',PL_PAR+'\nCrepitio per lato (può restare: non è un criterio di esito). Occlusione: morso aperto anteriore, contatti (B670, B715).',''],['Segnali sentinella',PL_SENT+' Morso cambiato di recente: possibile riassorbimento attivo (B670, B715).',''],
+         ['Obiettivo','Mantenere o recuperare il movimento e ridurre il dolore; gli esercizi non cambiano l\'osso. Aggiunti al FANS migliorano l\'apertura (+3,9 contro +0,7 mm), non il dolore.','B1360 (5); B714 (2)'],
+         ['Dopo artrocentesi','Ishida: apertura a forbice 10 s × 10, lateralità e protrusione ×10, 4 volte al giorno; sospendere con apertura ≥35 mm e dolore massimo ≤33/100, al più tardi a 12 settimane.','B1477 (4)'],['Mantenimento',PL_MANT,'']]},
+     fans:{s:'opt',w:'Solo nelle riacutizzazioni: ibuprofene 400-600 mg × 3 per 7 giorni',src:'Condizionata a favore · B671 (2), B812 (5)',
+      f:[['Indicazione','Condizionata a favore solo nelle riacutizzazioni.','B671, B672 (2)'],['Farmaco e schema',PL_FSAFE+' Negli studi: diclofenac 50 mg × 3 (sollievo in circa 1 settimana contro 1 mese del bite, esito simile a 3 e 12 mesi); naprossene 500 mg × 2 (prova indiretta).','B671, B672 (2)'],
+         ['Durata','7 giorni per riacutizzazione.','B812 (5)'],['Insieme a','Con esercizi ed eventuale bite; i sintomi da meno di 6 mesi rispondono meglio.','B671, B714'],['Come valutarne l\'efficacia',PL_FEFF,''],['Ripetere?',PL_FRIP,''],['Sicurezza',PL_FSEC,''],['Discordanza',PL_FDIS,'']]},
+     bite:{s:'opt',w:'Bite rigido notturno, circa 4 mm, prova di 3 mesi, decisione condivisa: non arresta la degenerazione',src:'Condizionata a favore · B812, B816 (5), B671 (2)',
+      f:[['Indicazione','Condizionata a favore come opzione aggiuntiva per i sintomi, decisione condivisa; non arresta la degenerazione ossea. [D] B109 condizionata contro; B112 a favore.','B812, B816 (5), B671 (2), B708 (4); B109, B112'],
+         ['Quando','Dalla prima visita come opzione, insieme a educazione ed esercizi (FANS solo nelle riacutizzazioni).','Documento 07'],['Tipo',PL_BTYPE,''],['Spessore','Circa 4 mm.','B812, B816 (5)'],['Ore al giorno',PL_BORE,''],['Durata','Prova di almeno 3 mesi; di norma non oltre 6 mesi.','B812, B816, B969 (5)'],
+         ['Obiettivi','Dolore −30%; l\'osso non è un obiettivo.','B381; B708'],['Quando sospendere',PL_BSTOP+' Controllare occlusione e scheletro prima e durante (dopo bite + terapia manuale SNB −0,8°, altezza facciale +2,5 mm; B711).',''],['Controlli',PL_BCTRL,''],['Ai controlli',PL_BVIS,''],['Alla consegna',PL_BCONS,'']]},
+     art:{s:'later',w:'Decidere a circa 3 mesi se il dolore cala meno del 50% e l\'apertura guadagna meno di 5 mm',src:'Condizionata a favore · B671, B683 ⚑',
+      f:[['Quando decidere','A circa 3 mesi se non risponde: calo del dolore <50% e guadagno in apertura <5 mm. Forbice 6 settimane - 3 mesi da decidere ⚑. Beneficio atteso sul dolore, non sull\'osso; il grado radiografico non cambia l\'esito.','B671 (2), B683, B684, B735 (3)'],
+         ['Imaging prima','RMN; CBCT solo se cambia la decisione.','Documento 07'],['Che cosa iniettare',PL_AINJ,''],['Infiltrazioni aggiunte',PL_AADJ+' Nell\'artrosi il cortisone al massimo come una sola infiltrazione motivata (B677).',''],['Numero di sedute',PL_AREP,''],['Dopo',PL_AAFT,''],
+         ['Efficacia',PL_AEFF+' «Disfunzione lieve» = apertura ≥35 mm e dolore massimo ≤33/100 (B1477).',''],['Controlli',PL_ACTRL,''],['Imaging dopo',PL_AIMG,''],['Prognosi','Successo circa 70% a 1 anno e 65% a 5 anni.','B735 (3)'],['Eventi avversi',PL_AAE,''],
+         ['Invio al chirurgo','Dolore ≥5/10, apertura <30-35 mm, dieta ristretta e degenerazione in CBCT o RMN dopo il fallimento del conservativo.','B812, B815 (5)'],['Discordanza',PL_ADIS,'']]}}
+};
+PL.d2.ex.f=PL.clk.ex.f;
+
+const PL_CAL={
+ mu:[['2 settimane',14,0,'Aderenza, peggioramenti, bandiere rosse'],['3 settimane',21,0,'Criterio di van Grootel: calo del dolore <35% = aggiungere o cambiare terapia (B1456)'],['4-6 settimane',28,42,'Misure di T0 + PGIC: risposta, risposta parziale (seconda linea: bite, needling, farmaco breve), nessuna risposta (rivedere la diagnosi)'],['3 mesi',91,0,'Dimissione con piano di autogestione o invio'],['6-12 mesi',182,365,'Ricadute: un terzo ricorrente in 5 anni (B1172) ⚑']],
+ ar:[['2-4 settimane',14,28,'Esercizi e aderenza'],['6-8 settimane',42,56,'Rivalutazione: dolore, apertura, PGIC; eventuale bite o approccio psicologico'],['3 mesi',91,0,'Decisione: RMN e artrocentesi se il dolore non è sceso del 30%'],['6 mesi',182,0,'Controllo; invio se il dolore resta invalidante dopo il secondo livello'],['12 mesi',365,0,'Solo con modificatore R o dolore non risolto']],
+ clk:[['2-4 settimane',14,28,'Esercizi (supervisione)'],['Consegna del bite',null,null,'Se prescritto: adattamento e occlusione, poi ogni 1-2 settimane'],['6-8 settimane',42,56,'Fastidio del click, dolore, blocchi'],['3 mesi',91,0,'RMN se non fatta e secondo livello se non migliora'],['6 mesi',182,0,'Controllo; diradare se stabile'],['12 mesi',365,0,'Se c\'erano blocchi']],
+ d2:[['2-4 settimane',14,28,'Esercizi'],['6-8 settimane',42,56,'Fastidio del click: −30% (proposta) ⚑'],['3 mesi',91,0,'Controllo finale; il click residuo non è un fallimento']],
+ d1:[['Al bisogno',null,null,'Nessun controllo programmato: tornare se compaiono dolore o blocchi']],
+ lock:[['1 settimana',7,0,'Esercizi e apertura (B1475) ⚑'],['3 settimane',21,0,'Senza miglioramento: valutare l\'artrocentesi (B1475) ⚑; documento 06: controllo a 2-4 settimane'],['6-8 settimane',42,56,'Rivalutazione; dolore o limitazione importanti: artrocentesi come opzione'],['3 mesi',91,0,'Secondo livello o invio'],['6 mesi',182,0,'Invio se il conservativo è fallito'],['12 mesi',365,0,'Controllo; crepitio o peggioramento: percorso artrosi']],
+ d7:[['12 mesi',365,0,'Controllo; prima se compaiono dolore o limitazione (documento 06, sez. 9.4)']],
+ oa:[['Consegna del bite',null,null,'Se prescritto: adattamento e occlusione, poi ogni 1-2 settimane'],['6-8 settimane',42,56,'Aderenza, dolore, apertura, PHQ-4'],['3 mesi',91,0,'Decisione sull\'artrocentesi'],['Dopo artrocentesi',null,null,'1 e 3 mesi; con un ciclo, rivalutare dopo la terza seduta'],['6-12 mesi',182,365,'Controllo clinico; CBCT solo se cambia la decisione']]};
+const PL_SRC='Fonti: documenti finali PROT su artralgia (v2), dislocazione del disco (v3), artrosi (v3), disordini muscolari (v5), esercizi terapeutici (16-12), bite (25-11; B969 solo per gli aspetti tecnici); codici della Bibliografia master DCM. Diagnosi guida, stati delle terapie e calendari: proposta del progetto (livello 5), approvata il 20/12/2026.';
+
+function plDate(d,n){ const t=new Date((d||new Date().toISOString().slice(0,10))+'T12:00:00'); if(isNaN(t)) return ''; t.setDate(t.getDate()+n); return t.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}) }
+function plWhen(r){ if(r[1]==null) return '–'; return plDate(S.date,r[1])+(r[2]?' - '+plDate(S.date,r[2]):'') }
+function plInfo(c){ if(!c||!c.groups) return null;
+  const K=[], P={}; const D=(c.groups.D&&c.groups.D.top)||[], d0=(D[0]&&D[0].dx)||'';
+  const I=lkInfo(c);
+  if(I){ const p=lkProfile(I.k); P.disc=p; P.discI=I;
+    if(I.k==='rid'||I.k==='inter') K.push(p.p==='D1'?'d1':p.p==='D2'?'d2':p.p?'clk':(I.k==='inter'?'clk':'d2'));
+    else K.push(p.p==='D7'?'d7':'lock') }
+  const J=djInfo(c); if(J){ K.push('oa'); P.dj=J }
+  if(arInfo(c)){ K.push('ar'); P.ar=arProfile() }
+  if(d0==='Mialgia'||/^Dolore miofasciale/.test(d0)){ K.push('mu'); P.mu=D[0] }
+  const keys=PL_ORDER.filter(k=>K.includes(k));
+  return {keys,g:keys[0]||null,P,prov:!!c.prov} }
+function plFmt(t){ return esc(t||'').replace(/\[L\]/g,'<span class="pllac">LACUNA</span>').replace(/\[D\]/g,'<span class="pldis">DISCORDANZA</span>').replace(/\n/g,'<br>') }
+function plTxt(t){ return String(t||'').replace(/\[L\]/g,'LACUNA:').replace(/\[D\]/g,'DISCORDANZA:') }
+function plDx(X,c){ const g=X.g, P=X.P;
+  if(g==='lock'||g==='d7'||g==='clk'||g==='d2'||g==='d1'){ const p=P.disc&&P.disc.p; return [P.discI.r.name,p?p+', '+LKP_NAME[p]:'profilo da completare: manca '+(P.disc.miss||'un dato')] }
+  if(g==='oa'){ const J=P.dj; const act=(S.v.t_cort===1||S.v.t_dens===1)?'; TC/CBCT: corticale discontinua o osso ipodenso (fase attiva)':J.img===true?'; TC/CBCT: artrosi confermata':''; return ['Artrosi dell\'ATM (malattia articolare degenerativa, DJD)',(J.art===true?'con artralgia':J.art===false?'senza artralgia':'artralgia da valutare')+act] }
+  if(g==='ar'){ const p=P.ar; return ['Artralgia dell\'ATM',p.p?p.p+', '+AR_PNAME[p.p]:'profilo da completare: manca '+p.miss] }
+  if(g==='mu') return [P.mu.name,'DC/TMD'];
+  return ['',''] }
+function plAlarms(c,X){ const A=(c.rf||[]).map(r=>'Red flag: '+r.label+'. Approfondimento medico.');
+  const u=djUrgent(); if(u) A.push(u);
+  const q=qScores(); if(q.phq4&&q.phq4.s!=null&&q.phq4.s>=9) A.push('PHQ-4 '+q.phq4.s+' su 12: controllo ravvicinato o invio; ideazione suicidaria: invio urgente lo stesso giorno (B813, livello 5).');
+  const age=parseInt(S.eta,10); if(age>=50) A.push('Oltre 50 anni: chiedi della claudicatio mandibolare, cefalea nuova e disturbi visivi (sospetta arterite a cellule giganti: PCR, VES e invio lo stesso giorno; B1164, livello 3).');
+  if(X.P.ar&&X.P.ar.p==='A3') A.push('Dopo trauma: escludi la frattura del condilo (TC o CBCT) se ci sono malocclusione nuova, deviazione, dolore molto intenso o apertura molto ridotta (livello 5).');
+  if(S.v.o_mav===1&&X.keys.includes('oa')) A.push('Morso cambiato di recente: possibile riassorbimento attivo; controllo ravvicinato (B670, B715, livello 4).');
+  return A }
+function plBase(){ const R=arRisk(), T=['Informazione con prognosi realistica e autogestione con istruzioni scritte (dieta morbida nelle fasi dolorose, evitare aperture ampie, gomme e cibi duri, denti separati, riconoscere il serramento, caldo locale): forte a favore (B109).'];
+  T.push(R.length?'Asse II alterato ('+R.join(', ')+'): terapia cognitivo-comportamentale, da sola o con rilassamento o biofeedback, fin dall\'inizio (forte a favore, B109) ⚑.':'Asse II: nessun fattore di rischio registrato (GCPS, PHQ-4, fibromialgia, dolore diffuso, colpo di frusta).');
+  T.push('Da non fare: terapie occlusali irreversibili e FANS con oppioidi (forte contro, B109).');
+  return T }
+function plGoals(X){ const g=X.g, v=S.vas, op=numv('openpain'), L=[];
+  const pain=v!=null&&v>0?'Dolore medio da '+v+'/10 a '+(Math.round(v*7)/10).toString().replace('.',',')+'/10 o meno (−30%; B381)':'Dolore medio ridotto di almeno il 30% (B381)';
+  const open=op!=null?'Apertura senza dolore da '+op+' mm: guadagno di almeno 6-9 mm per una variazione reale (B383)':'Apertura senza dolore: variazione reale di almeno 6-9 mm (B383)';
+  if(g==='mu') L.push(pain,open,'Successo: calo del dolore ≥55% in due controlli (B1456)');
+  else if(g==='ar') L.push(pain,open,'Giudizio del paziente: «migliorato» o «molto migliorato» (PGIC, B382)');
+  else if(g==='clk') L.push('Fastidio del click e dolore ridotti di almeno il 30% (per il fastidio: proposta ⚑)','Nessun blocco','Il click residuo non è un fallimento (B855)');
+  else if(g==='d2') L.push((S.clkf!=null?'Fastidio del click da '+S.clkf+'/10 a '+(Math.round(S.clkf*7)/10).toString().replace('.',',')+'/10 o meno':'Fastidio del click ridotto di almeno il 30%')+' (proposta ⚑)','Il click residuo non è un fallimento (B855)');
+  else if(g==='d1') L.push('Nessun obiettivo terapeutico: informazione e rassicurazione');
+  else if(g==='lock') L.push('Apertura senza dolore 35-40 mm o più (Haketa: +11,3 mm in 8 settimane, B547)'+(op!=null?'; oggi '+op+' mm':''),pain,'Apertura assistita ≥40 mm; JFLS-8 migliorato');
+  else if(g==='d7') L.push('Informazione sulla prognosi; tornare se compaiono dolore o limitazione');
+  else if(g==='oa') L.push(pain+'; non risposta a 3 mesi: calo <50% e guadagno in apertura <5 mm (B671)','Apertura: variazione reale ≥9 mm (B383)','L\'osso non è un obiettivo della terapia (B759, B708)');
+  return L }
+function plImg(X){ const g=X.g;
+  if(['lock','clk','d2','d1','d7'].includes(g)) return lkRmn(X.P.disc)+' CBCT: solo se si sospetta artrosi o prima di artroscopia o chirurgia. RMN di controllo: non serve a giudicare la risposta.';
+  if(g==='oa'){ const J=X.P.dj; return (J.cbct?J.cbct+' ':'RMN come esame di base. ')+'CBCT di controllo non prima di 6-12 mesi e solo se compaiono cambi del morso, perdita di apertura o prima di una terapia irreversibile (B759, B758, B799, B670); «peggiorato» solo per una nuova erosione o una nuova discontinuità della corticale (B792, B809).'+(djAge()!=null&&djAge()<18&&S.v.m_norid===1?' Sotto i 18 anni con disco non riducibile: CBCT a 12 mesi (B776).':'') }
+  if(g==='ar') return 'RMN: non di routine nell\'artralgia; sì se non risponde a circa 3 mesi, se l\'apertura assistita è sotto 40 mm, prima di una procedura o se si sospetta un\'artrite (livello 5). CBCT: solo dopo trauma se si sospetta una frattura. RMN di controllo: non serve a giudicare la risposta.';
+  if(g==='mu') return 'RMN e CBCT: non indicate (nessun esame strumentale ha un ruolo diagnostico nei disordini muscolari).';
+  return '' }
+function plW(X,t){ const T=PL[X.g][t]; if(X.g==='ar'&&t==='ex'){ const A=S.exph?S.exph==='A':S.v.k1!==0; return (A?'Fase A (dolore a riposo): rilassamento, piccole lateralità senza dolore fino a 50 al giorno, calore':'Fase B (dolore solo nella funzione): programma I senza stretching, 3 volte al giorno')+' · 8 settimane' } return T.w }
+function plOthers(X,t){ const g=PL[X.g][t]; return X.keys.slice(1).filter(k=>PL[k][t].s!==g.s).map(k=>{ const T=PL[k][t], st=PL_ST[T.s][1].slice(2), w=T.w.replace(/^\[L\] /,'');
+  return 'Per '+PL_NAME[k]+': '+st.toLowerCase()+(/^non indicat/i.test(w)?'':' ('+w.charAt(0).toLowerCase()+w.slice(1)+')') }) }
+function plNext(X){ const C=PL_CAL[X.g], r=C.find(x=>x[1]!=null)||C[0]; return 'Controllo a '+r[0]+(r[1]!=null?': '+(r[2]?'dal '+plDate(S.date,r[1])+' al '+plDate(S.date,r[2]):'il '+plDate(S.date,r[1])):'')+'. '+r[3]+'.' }
+function plHTML(c){ const X=plInfo(c);
+  if(!X||!X.g) return `<div class="plsyn"><div class="plh">Sintesi</div><div class="small">${c&&c.top&&c.top.length?'Il piano terapeutico strutturato copre per ora i disordini muscolari, l\'artralgia, la dislocazione del disco con e senza riduzione e l\'artrosi: nessuna di queste è in testa per questo caso. Vedi i dettagli del calcolo qui sotto.':'Nessun segno positivo inserito: la sintesi comparirà con la diagnosi presuntiva.'}</div></div>`;
+  const [dx,pr]=plDx(X,c), A=plAlarms(c,X), as=X.keys.slice(1);
+  const row=t=>{ const T=PL[X.g][t], s=PL_ST[T.s], o=plOthers(X,t); return `<button class="pltrow" data-plgo="${t}"><span class="pltn">${PL_T[t]}</span><span class="plb ${s[0]}">${s[1]}</span><span class="plw">${plFmt(plW(X,t))}<br><span class="plsrc">${esc(T.src)}</span>${o.length?`<br><span class="ploth">${plFmt(o.join(' · '))}</span>`:''}</span></button>` };
+  let h=`<div class="plsyn"><div class="plh">Sintesi</div>
+   <div class="pldx">${esc(dx)} <span class="plpr">(${esc(pr)})</span></div>
+   <div class="small" style="color:var(--muted)">${as.length?'Associata: '+esc(as.map(k=>PL_NAME[k]).join('; '))+'. ':''}Data della visita: ${esc(plDate(S.date,0))}.</div>
+   ${X.prov?`<div class="note-warn">Dati insufficienti: la diagnosi presuntiva è provvisoria.</div>`:''}
+   ${A.length?`<div class="redflag" style="margin:8px 0">${A.map(a=>`<div>${esc(a)}</div>`).join('')}</div>`:''}
+   <div class="plgrid">
+    <div class="plk">Base per tutti</div><div class="plbase">${plBase().map(esc).join('<br>')}</div>
+    <div class="plk">Proposta terapeutica</div><div class="plrows">${['ex','fans','bite','art'].map(row).join('')}</div>
+    <div class="plk">Obiettivi</div><div><ul class="l small" style="margin:2px 0">${plGoals(X).map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>
+    <div class="plk">Prossimo controllo</div><div class="plnext">${esc(plNext(X))}</div>
+    <div class="plk">Imaging</div><div class="small">${esc(plImg(X))}</div>
+   </div><div class="small" style="color:var(--muted);margin-top:6px">Ausilio al clinico, non una prescrizione: la decisione resta al clinico, caso per caso. Tocca una terapia per il piano dettagliato.</div></div>`;
+  h+=`<h3 class="k" style="margin-top:14px">Piano dettagliato</h3>`;
+  ['ex','fans','bite','art'].forEach(t=>{ const T=PL[X.g][t], s=PL_ST[T.s], o=plOthers(X,t);
+    h+=`<div class="plcard" id="plc-${t}"><div class="plct"><b>${PL_T[t]}</b><span class="plb ${s[0]}">${s[1]}</span></div><div class="plf">${(T.f||[]).map(([a,b,cc])=>`<div class="plfk">${esc(a)}</div><div>${plFmt(b)}${cc?` <span class="plsrc">(${esc(cc)})</span>`:''}</div>`).join('')}</div>`+
+     (o.length?`<div class="ploth" style="margin-top:6px">${plFmt(o.join(' · '))}</div>`:'')+
+     (t==='ex'&&typeof exHTML==='function'?(()=>{const e=exHTML(c); return e?`<details class="exdet pldet"${S.ui.plex?' open':''} data-pldet="plex"><summary class="small"><b>Disegni degli esercizi e foglio per il paziente</b></summary>${e}</details>`:''})():'')+`</div>` });
+  h+=`<div class="plcard"><div class="plct"><b>Controlli e imaging</b></div><table class="plcal"><tr><th>Quando</th><th>Data</th><th>Che cosa</th></tr>${PL_CAL[X.g].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(plWhen(r))}</td><td>${plFmt(r[3])}</td></tr>`).join('')}</table>
+   <div class="small" style="margin-top:6px"><b>Imaging:</b> ${esc(plImg(X))}</div>${as.length?`<div class="small" style="margin-top:4px;color:var(--muted)">Calendario della diagnosi guida (${esc(PL_NAME[X.g])}); per le diagnosi associate vedi i percorsi nei dettagli del calcolo.</div>`:''}
+   <div class="small" style="margin-top:6px;color:var(--muted)">${esc(PL_SRC)}</div></div>`;
+  return h }
+function plMissing(c){ const X=plInfo(c); return !!(X&&X.P&&((X.P.disc&&!X.P.disc.p)||(X.P.ar&&!X.P.ar.p))) }
+function plReport(P,c){ const X=plInfo(c); if(!X||!X.g) return;
+  const [dx,pr]=plDx(X,c);
+  P('SINTESI (ausilio al clinico, non una prescrizione)',12,true);
+  P(' Diagnosi presuntiva: '+dx+' ('+pr+')'+(c.prov?' - provvisoria, dati insufficienti':''),10,true);
+  if(X.keys.length>1) P(' Associata: '+X.keys.slice(1).map(k=>PL_NAME[k]).join('; '),10);
+  plAlarms(c,X).forEach(a=>P(' ALLARME: '+a,10,true));
+  plBase().forEach(b=>P(' '+b,9));
+  P(' Proposta terapeutica',10,true);
+  ['ex','fans','bite','art'].forEach(t=>{ const T=PL[X.g][t]; P('  '+PL_T[t]+': '+PL_ST[T.s][1].slice(2)+' - '+plTxt(plW(X,t))+' ('+T.src+')',9); plOthers(X,t).forEach(o=>P('    '+plTxt(o),8)) });
+  P(' Obiettivi: '+plGoals(X).join('; '),9);
+  P(' Prossimo controllo: '+plNext(X),9,true);
+  P(' Imaging: '+plImg(X),9);
+  P('');P('PIANO DETTAGLIATO',12,true);
+  ['ex','fans','bite','art'].forEach(t=>{ const T=PL[X.g][t]; P(PL_T[t]+': '+PL_ST[T.s][1].slice(2),10,true); (T.f||[]).forEach(([a,b,cc])=>P(' - '+a+': '+plTxt(b).replace(/\n/g,' ')+(cc?' ('+cc+')':''),8)) });
+  P('Controlli',10,true); PL_CAL[X.g].forEach(r=>P(' - '+r[0]+(r[1]!=null?' ('+plWhen(r)+')':'')+': '+plTxt(r[3]),8));
+  P(PL_SRC,8); P('') }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-plgo]'); if(!b) return; const el=document.getElementById('plc-'+b.dataset.plgo); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}) });
+document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.dataset&&d.dataset.pldet) S.ui[d.dataset.pldet]=d.open },true);
+
 function renderEsito(){
   const c=compute();
-  $('#outhyp').innerHTML=`<h3 class="k">Ipotesi in ordine di peso</h3>`+
+  const plX=plInfo(c), plOn=!!(plX&&plX.g);
+  $('#plan103').innerHTML=plHTML(c);
+  $('#outhyp').innerHTML=`<details class="plcalc" data-pldet="calc103"${(S.ui.calc103||plMissing(c))?' open':''}><summary><b>Dettagli del calcolo</b>: ipotesi in ordine di peso, percorsi per esteso, avvisi${plMissing(c)?' (aperto: manca un dato per il profilo)':''}</summary><h3 class="k">Ipotesi in ordine di peso</h3>`+
    (c.rf.length?`<div class="redflag"><b>Red flag:</b> ${c.rf.map(r=>esc(r.label)).join(', ')}. Approfondimento medico.</div>`:'')+
    (c.prov?`<div class="note-warn">Dati insufficienti: meno di ${CFG.MIN_SIGNS} segni positivi.</div>`:'')+
    (c.top.length?stagesHTML(c,true):'<p class="small">Nessun segno positivo inserito.</p>'+psyHTML(c))+
-   (!c.prov&&(c.tied||c.near)?'<div class="note-warn">Ipotesi a pari merito o quasi: serve altro per distinguerle.</div>':'')+lkHTML(c)+djHTML(c)+arHTML(c)+exHTML(c)+mxBox(true)+warns(c)+sideExtra(c)+
+   (!c.prov&&(c.tied||c.near)?'<div class="note-warn">Ipotesi a pari merito o quasi: serve altro per distinguerle.</div>':'')+lkHTML(c)+djHTML(c)+arHTML(c)+(plOn?'':exHTML(c))+mxBox(true)+warns(c)+sideExtra(c)+
    (c.flagged.length?`<div class="sumsec">Da approfondire dal medico</div><ul class="l">${c.flagged.map(i=>`<li>${esc(i.label)}${S.notes[i.id]?': '+esc(S.notes[i.id]):''}</li>`).join('')}</ul>`:'')+
    (c.outside.length?`<div class="sumsec">Positivi non collegati alla matrice</div><div class="small">${c.outside.map(i=>esc(i.label)).join('; ')}</div>`:'')+
-   `<div class="disc">Peso relativo tra le ipotesi mostrate. Nella riga di dettaglio: segni presenti, punti ottenuti sui punti totali del quadro (+ = 1, ++ = 2, +++ = 3). Non è una probabilità statistica.</div>`;
+   `<div class="disc">Peso relativo tra le ipotesi mostrate. Nella riga di dettaglio: segni presenti, punti ottenuti sui punti totali del quadro (+ = 1, ++ = 2, +++ = 3). Non è una probabilità statistica.</div></details>`;
   $('#summary').innerHTML=`<pre style="white-space:pre-wrap;font-family:var(--font);font-size:13px;margin:0 0 4px">${esc(reportText(c))}</pre>`;
 }
 async function savePDF(){
