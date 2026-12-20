@@ -187,6 +187,7 @@ textarea.big{width:100%;min-height:120px;border:1px solid var(--line);border-rad
 .plb{flex:0 0 172px;text-align:center;font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
 .plon{background:#dff1e6;color:#2e7d4f}.plopt{background:#fbf0d4;color:#8a5f00}.pllater{background:var(--accent-soft);color:var(--accent)}.plno{background:#eceff1;color:#5b6770}
 .plsrc{color:var(--muted);font-size:11.5px}.ploth{font-size:12px;color:var(--muted)}
+.dybox{background:#eef6ee;border:1px solid #b9d8b9;border-radius:8px;padding:7px 10px;margin:4px 0}.dybox .chipb{margin:3px 4px 3px 0}.plcard .dybox{margin-top:8px}
 .plnext{background:var(--accent-soft);border-radius:8px;padding:7px 10px;font-size:13px}
 .plcard{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:var(--surface)}
 .plct{display:flex;gap:8px;align-items:center;margin-bottom:6px}.plf{display:grid;grid-template-columns:180px 1fr;border-top:1px solid var(--line)}
@@ -461,7 +462,7 @@ const CGRP=DATA.cgrp, CDX=DATA.cdx, CCLS=DATA.ccls, CPAR=DATA.cpar, CIDS=DATA.ci
 const DEF_M = Object.fromEntries(ALL.map(i=>[i.id,[...i.m]]));
 const DEF_MW = Object.fromEntries(ALL.map(i=>[i.id,{...i.mw}]));
 /* ---------- versione della scheda e impronta della matrice ---------- */
-const APP_VER='103', APP_BUILD='75e7a5c9';
+const APP_VER='104', APP_BUILD='f22d8d47';
 function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0 } return h.toString(16).padStart(8,'0') }
 function mxKey(mw,conds){ return JSON.stringify([conds,ALL.map(i=>[i.id,Object.entries(mw[i.id]||{}).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])])]) }
 const MX_DEF=fnv(mxKey(DEF_MW,DATA.conds));
@@ -1642,7 +1643,7 @@ function plDx(X,c){ const g=X.g, P=X.P;
   if(g==='lock'||g==='d7'||g==='clk'||g==='d2'||g==='d1'){ const p=P.disc&&P.disc.p; return [P.discI.r.name,p?p+', '+LKP_NAME[p]:'profilo da completare: manca '+(P.disc.miss||'un dato')] }
   if(g==='oa'){ const J=P.dj; const act=(S.v.t_cort===1||S.v.t_dens===1)?'; TC/CBCT: corticale discontinua o osso ipodenso (fase attiva)':J.img===true?'; TC/CBCT: artrosi confermata':''; return ['Artrosi dell\'ATM (malattia articolare degenerativa, DJD)',(J.art===true?'con artralgia':J.art===false?'senza artralgia':'artralgia da valutare')+act] }
   if(g==='ar'){ const p=P.ar; return ['Artralgia dell\'ATM',p.p?p.p+', '+AR_PNAME[p.p]:'profilo da completare: manca '+p.miss] }
-  if(g==='mu') return [P.mu.name,'DC/TMD'];
+  if(g==='mu') return [P.mu.name,/DC\/TMD/.test(P.mu.name)?'disordine muscolare':'DC/TMD'];
   return ['',''] }
 function plAlarms(c,X){ const A=(c.rf||[]).map(r=>'Red flag: '+r.label+'. Approfondimento medico.');
   const u=djUrgent(); if(u) A.push(u);
@@ -1689,6 +1690,7 @@ function plHTML(c){ const X=plInfo(c);
    <div class="plgrid">
     <div class="plk">Base per tutti</div><div class="plbase">${plBase().map(esc).join('<br>')}</div>
     <div class="plk">Proposta terapeutica</div><div class="plrows">${['ex','fans','bite','art'].map(row).join('')}</div>
+    ${(()=>{const b=dyBtns(c); return b?`<div class="plk">Per il paziente</div><div>${b}</div>`:''})()}
     <div class="plk">Obiettivi</div><div><ul class="l small" style="margin:2px 0">${plGoals(X).map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div>
     <div class="plk">Prossimo controllo</div><div class="plnext">${esc(plNext(X))}</div>
     <div class="plk">Imaging</div><div class="small">${esc(plImg(X))}</div>
@@ -1697,6 +1699,7 @@ function plHTML(c){ const X=plInfo(c);
   ['ex','fans','bite','art'].forEach(t=>{ const T=PL[X.g][t], s=PL_ST[T.s], o=plOthers(X,t);
     h+=`<div class="plcard" id="plc-${t}"><div class="plct"><b>${PL_T[t]}</b><span class="plb ${s[0]}">${s[1]}</span></div><div class="plf">${(T.f||[]).map(([a,b,cc])=>`<div class="plfk">${esc(a)}</div><div>${plFmt(b)}${cc?` <span class="plsrc">(${esc(cc)})</span>`:''}</div>`).join('')}</div>`+
      (o.length?`<div class="ploth" style="margin-top:6px">${plFmt(o.join(' · '))}</div>`:'')+
+     (t==='ex'?dyBtns(c,1):'')+
      (t==='ex'&&typeof exHTML==='function'?(()=>{const e=exHTML(c); return e?`<details class="exdet pldet"${S.ui.plex?' open':''} data-pldet="plex"><summary class="small"><b>Disegni degli esercizi e foglio per il paziente</b></summary>${e}</details>`:''})():'')+`</div>` });
   h+=`<div class="plcard"><div class="plct"><b>Controlli e imaging</b></div><table class="plcal"><tr><th>Quando</th><th>Data</th><th>Che cosa</th></tr>${PL_CAL[X.g].map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(plWhen(r))}</td><td>${plFmt(r[3])}</td></tr>`).join('')}</table>
    <div class="small" style="margin-top:6px"><b>Imaging:</b> ${esc(plImg(X))}</div>${as.length?`<div class="small" style="margin-top:4px;color:var(--muted)">Calendario della diagnosi guida (${esc(PL_NAME[X.g])}); per le diagnosi associate vedi i percorsi nei dettagli del calcolo.</div>`:''}
@@ -1721,6 +1724,46 @@ function plReport(P,c){ const X=plInfo(c); if(!X||!X.g) return;
   P(PL_SRC,8); P('') }
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-plgo]'); if(!b) return; const el=document.getElementById('plc-'+b.dataset.plgo); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}) });
 document.addEventListener('toggle',e=>{ const d=e.target; if(d&&d.dataset&&d.dataset.pldet) S.ui[d.dataset.pldet]=d.open },true);
+
+/* ---------- v104: diario giornaliero del paziente e fogli in primo piano nella sintesi ----------
+   Richiesta di Gionata del 20/12/2026: se la proposta comprende la fisioterapia, scheda illustrata (foglio v101) e foglio giornaliero
+   con esercizi fatti, andamento e sede del dolore. Diario con promemoria per l'aderenza (B1394, livello 5; B547, B1362); dolore medio NRS 0-10 (B381, B382);
+   sedi come nella mappa del dolore DC/TMD (B001). Formato del diario: proposta del progetto (livello 5). */
+const DY_SES={mu:3,ar:3,clk:3,lock:4,oa:1};
+const DY_ZONE=[['T','Tempia'],['A','Davanti all\'orecchio (articolazione)'],['M','Guancia (muscolo massetere)'],['C','Collo o nuca'],['X','Altrove (scrivi dove)']];
+function dyInfo(c){ c=c||compute(); const X=plInfo(c), F=exFoglio(c); if(!X||!X.g||!F) return null;
+  const E=exInfo(c); let ses=Math.max(1,...E.K.map(k=>k==='oa'&&S.exoa==='ish'?4:(DY_SES[k]||1)));
+  const T=PL[X.g], bite=['on','opt'].includes(T.bite.s)||X.keys.some(k=>['on','opt'].includes(PL[k].bite.s)), fans=['on','opt'].includes(T.fans.s)||X.keys.some(k=>['on','opt'].includes(PL[k].fans.s));
+  const oa=E.K.length===1&&E.K[0]==='oa'&&S.exoa!=='ish';
+  const C=PL_CAL[X.g], nx=C.find(x=>x[1]!=null);
+  return {F,ses,bite,fans,oa,start:S.date,next:nx?(nx[2]?'tra il '+plDate(S.date,nx[1])+' e il '+plDate(S.date,nx[2]):'il '+plDate(S.date,nx[1])):''} }
+const DY_HEAD='<svg viewBox="0 0 170 190" width="150" height="168" xmlns="http://www.w3.org/2000/svg"><path d="M95 12c-38 0-62 26-62 62 0 14 3 24 8 33l-10 22c-2 4 1 7 5 7h9l2 14c1 9 8 14 17 13l14-2 4 24h44l-6-38c14-12 22-30 22-52 0-48-14-83-47-83z" fill="#f4f4f4" stroke="#000" stroke-width="2"/><ellipse cx="118" cy="92" rx="9" ry="14" fill="#fff" stroke="#000" stroke-width="1.5"/>'+
+ [['T',100,55],['A',103,95],['M',80,118],['C',128,160]].map(([l,x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#1f5fa8" stroke-width="2"/><text x="${x}" y="${y+5}" font-size="14" font-weight="bold" text-anchor="middle" fill="#1f5fa8" font-family="Arial">${l}</text>`).join('')+'</svg>';
+function dyCols(D){ const c=[['Data',16],['Esercizi fatti: segna una casella per ogni volta'+(D.oa?' (3-5 giorni alla settimana)':''),Math.max(24,D.ses*9)],['Dolore medio oggi (da 0 a 10)',19],['Dolore più forte oggi (da 0 a 10)',19],['Dove (lettera e lato: D, S o E entrambi)',24]];
+  if(D.bite) c.push(['Ore di bite',13]); if(D.fans) c.push(['Antidolorifico: quale e quante volte',26]); c.push(['Note: blocchi, scatti, che cosa ha peggiorato o migliorato',0]); return c }
+function dyHTML(D){ const cols=dyCols(D), box='<span class="bx"></span>'.repeat(D.ses);
+  const rows=n=>Array.from({length:n},()=>`<tr>${cols.map((c,i)=>`<td>${i===1?box:''}</td>`).join('')}</tr>`).join('');
+  const head=`<tr>${cols.map(([t,w])=>`<th${w?` style="width:${w}mm"`:''}>${esc(t)}</th>`).join('')}</tr>`;
+  const top=p=>`<div class="hd"><div><h1>Diario degli esercizi e del dolore${p>1?' (continua)':''}</h1><div>Codice paziente: ${esc(S.pid||'____________')} · Inizio: ${esc(plDate(D.start,0))} · Pagina ${p} di 2</div></div></div>`;
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Diario degli esercizi e del dolore</title><style>@page{size:A4 landscape;margin:10mm}body{font:10.5pt/1.3 Arial,Helvetica,sans-serif;color:#000;margin:0}h1{font-size:15pt;margin:0 0 2px}.hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}.top{display:flex;gap:14px;align-items:flex-start;margin:4px 0 6px}.top ul{margin:0;padding-left:18px}.top li{margin:1px 0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #000;padding:2px 4px;vertical-align:top}th{font-size:9pt;background:#eee;text-align:left}td{height:8.8mm}.bx{display:inline-block;width:5.5mm;height:5.5mm;border:1.3px solid #000;margin:1.5mm 1.5mm 0 0}.pg{page-break-after:always}.f{font-size:8.5pt;color:#333;margin-top:4px}.z b{color:#1f5fa8}</style></head><body>
+  <div class="pg">${top(1)}<div class="top">${DY_HEAD}<div><b>Come compilarlo, ogni sera (2 minuti):</b><ul>
+   <li>Segna una casella ogni volta che hai fatto gli esercizi del foglio illustrato (${D.ses===1?'1 volta al giorno':D.ses+' volte al giorno'}${D.oa?', 3-5 giorni alla settimana':''}).</li>
+   <li>Dolore da 0 (nessun dolore) a 10 (il peggiore immaginabile): il dolore medio della giornata e il più forte.</li>
+   <li>Dove: usa le lettere del disegno e il lato. <span class="z">${DY_ZONE.map(([l,t])=>`<b>${l}</b> ${esc(t)}`).join(' · ')}</span>. Esempio: «A-D, M-D».</li>
+   ${D.bite?'<li>Ore di bite: quante ore l\'hai portato la notte prima.</li>':''}${D.fans?'<li>Antidolorifico: nome e quante volte l\'hai preso, solo se lo hai preso.</li>':''}
+   <li>Se gli esercizi aumentano il dolore segui il semaforo del foglio illustrato. Fermati e chiama il centro se la bocca si blocca, compare un dolore forte o improvviso, hai le vertigini, il dolore a riposo aumenta per più di una settimana o compare gonfiore.</li>
+   <li>Porta il diario alla visita di controllo${D.next?' ('+esc(D.next)+')':''}. Il diario copre 24 giorni: se serve, stampane un altro.</li></ul></div></div>
+  <table>${head}${rows(10)}</table></div>
+  <div>${top(2)}<table>${head}${rows(14)}</table><p class="f">Diario preparato dal gruppo di lavoro (proposta del progetto, livello 5): promemoria e diario aiutano a fare gli esercizi con regolarità (B1394, B547, B1362); segnali per fermarsi dal foglio illustrato (B1428 e documento sugli esercizi); dolore medio su scala 0-10 (B381, B382); sedi come nella mappa del dolore dei criteri DC/TMD (B001). Non sostituisce le indicazioni del tuo clinico.</p></div></body></html>` }
+function dyText(D){ return 'DIARIO DEGLI ESERCIZI E DEL DOLORE\nInizio: '+plDate(D.start,0)+'\n\nOgni sera scrivi una riga:\nData | esercizi fatti (quante volte su '+D.ses+') | dolore medio 0-10 | dolore più forte 0-10 | dove (lettera e lato)'+(D.bite?' | ore di bite':'')+(D.fans?' | antidolorifico':'')+' | note\n\nDove: '+DY_ZONE.map(([l,t])=>l+' = '+t).join('; ')+'. Lato: D destra, S sinistra, E entrambi.\n\nEsempio: 20/12 | '+D.ses+' su '+D.ses+' | 4 | 6 | A-D | dopo cena più dolore masticando\n\nSe gli esercizi aumentano il dolore segui il semaforo del foglio illustrato. Fermati e chiama il centro se la bocca si blocca, compare un dolore forte o improvviso, hai le vertigini, il dolore a riposo aumenta per più di una settimana o compare gonfiore.\nPorta il diario alla visita di controllo'+(D.next?' ('+D.next+')':'')+'.\n' }
+function dyPrint(){ const D=dyInfo(); if(!D) return; const H=dyHTML(D); const fr=document.createElement('iframe'); fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(fr);
+  const d=fr.contentWindow.document; d.open(); d.write(H); d.close();
+  setTimeout(()=>{ try{ fr.contentWindow.focus(); fr.contentWindow.print() }catch(_){ const w=window.open('','_blank'); if(w){w.document.write(H);w.document.close();w.print()} } setTimeout(()=>fr.remove(),60000) },300) }
+function dySend(){ const D=dyInfo(); if(!D) return; const t=dyText(D);
+  if(navigator.share){ navigator.share({title:'Diario degli esercizi e del dolore',text:t}).catch(()=>{}); return }
+  location.href='mailto:?subject='+encodeURIComponent('Diario degli esercizi e del dolore')+'&body='+encodeURIComponent(t) }
+function dyBtns(c,lb){ return exFoglio(c)?`<div class="dybox">${lb?'<b>Per il paziente</b> (fisioterapia proposta): ':''}<button class="chipb" data-exfg="print">Foglio illustrato: stampa</button><button class="chipb" data-exfg="send">Foglio: invia</button><button class="chipb" data-dy="print">Diario giornaliero: stampa</button><button class="chipb" data-dy="send">Diario: invia</button><div class="small" style="color:var(--muted)">Il foglio spiega come fare gli esercizi, con disegni e semaforo del dolore; il diario raccoglie ogni giorno esercizi fatti, dolore medio e più forte (0-10) e sede del dolore, da riportare alla visita di controllo.</div></div>`:'' }
+document.addEventListener('click',e=>{ const t=e.target.closest&&e.target.closest('[data-dy]'); if(!t) return; e.preventDefault(); t.dataset.dy==='print'?dyPrint():dySend() });
 
 function renderEsito(){
   const c=compute();
