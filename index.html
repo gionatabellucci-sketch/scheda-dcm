@@ -462,7 +462,7 @@ const CGRP=DATA.cgrp, CDX=DATA.cdx, CCLS=DATA.ccls, CPAR=DATA.cpar, CIDS=DATA.ci
 const DEF_M = Object.fromEntries(ALL.map(i=>[i.id,[...i.m]]));
 const DEF_MW = Object.fromEntries(ALL.map(i=>[i.id,{...i.mw}]));
 /* ---------- versione della scheda e impronta della matrice ---------- */
-const APP_VER='104', APP_BUILD='f22d8d47';
+const APP_VER='105', APP_BUILD='065cd434';
 function fnv(str){ let h=0x811c9dc5; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619)>>>0 } return h.toString(16).padStart(8,'0') }
 function mxKey(mw,conds){ return JSON.stringify([conds,ALL.map(i=>[i.id,Object.entries(mw[i.id]||{}).filter(([,v])=>v).sort((a,b)=>a[0]-b[0])])]) }
 const MX_DEF=fnv(mxKey(DEF_MW,DATA.conds));
@@ -963,6 +963,7 @@ function compute(){
    if(v.c1===1) notes.push('Cefalea con caratteristiche di tipo tensivo: è una diagnosi neurologica (ICHD-3), non un DCM, e si sovrappone alla cefalea attribuita a DCM. Valuta la comorbidità o l\'invio (B1153, livello 5; B1154, livello 4).');
    if(dxM.length) notes.push('Diagnosi differenziale muscolare, se il quadro non è tipico: miosite (dolore a riposo, gonfiore, calore, febbre), tendinite del temporale, contrattura (limitazione stabile e poco dolorosa) (B578, livello 5); contrazioni involontarie: spasmo emimasticatorio o distonia, invio al neurologo (B1158, B1163, livello 4).');
    if(!isNaN(age)&&age>=50&&(dxM.length||v.a2===1)) notes.push('Età '+age+' anni: se il dolore ai masticatori compare masticando, cresce continuando e cessa smettendo (claudicatio mandibolare), con cefalea nuova, dolore al collo o disturbi visivi, sospetta un\'arterite a cellule giganti: PCR e VES e invio urgente in giornata (B1164, livello 3).');
+   else if(dxM.length||v.a2===1) notes.push((isNaN(age)?'Età non indicata: ':'Età '+age+' anni: ')+'chiedi della claudicatio mandibolare (dolore o stanchezza ai masticatori che compare masticando, cresce continuando e passa a riposo). Se c\'è, o se l\'esame non riproduce il dolore familiare, insieme a sintomi generali (febbre, calo di peso, sudori notturni) o segni vascolari (differenza di pressione tra le braccia, polsi deboli, vertigini o disturbi visivi): PCR e VES e invio al medico; considera anche l\'arterite di Takayasu (B1535, livello 5). Nota di sicurezza senza effetto sul punteggio.');
   }
   if(_pa!=null&&_pa<40) notes.push('Apertura passiva assistita inferiore a 40 mm ('+_pa+' mm): segno molto specifico di sospetta dislocazione del disco senza riduzione.');
   const tied=top.length>1&&top.some((r,k)=>k>0&&Math.abs(top[0].score-r.score)<1e-9);
@@ -1649,6 +1650,7 @@ function plAlarms(c,X){ const A=(c.rf||[]).map(r=>'Red flag: '+r.label+'. Approf
   const u=djUrgent(); if(u) A.push(u);
   const q=qScores(); if(q.phq4&&q.phq4.s!=null&&q.phq4.s>=9) A.push('PHQ-4 '+q.phq4.s+' su 12: controllo ravvicinato o invio; ideazione suicidaria: invio urgente lo stesso giorno (B813, livello 5).');
   const age=parseInt(S.eta,10); if(age>=50) A.push('Oltre 50 anni: chiedi della claudicatio mandibolare, cefalea nuova e disturbi visivi (sospetta arterite a cellule giganti: PCR, VES e invio lo stesso giorno; B1164, livello 3).');
+  else A.push((isNaN(age)?'Età non indicata: ':'Sotto i 50 anni: ')+'chiedi della claudicatio mandibolare (dolore o stanchezza ai masticatori che compare masticando, cresce continuando e passa a riposo). Se c\'è, o se l\'esame non riproduce il dolore familiare, insieme a sintomi generali (febbre, calo di peso, sudori notturni) o segni vascolari (differenza di pressione tra le braccia, polsi deboli, vertigini o disturbi visivi): PCR e VES e invio al medico; considera anche l\'arterite di Takayasu (B1535, livello 5).');
   if(X.P.ar&&X.P.ar.p==='A3') A.push('Dopo trauma: escludi la frattura del condilo (TC o CBCT) se ci sono malocclusione nuova, deviazione, dolore molto intenso o apertura molto ridotta (livello 5).');
   if(S.v.o_mav===1&&X.keys.includes('oa')) A.push('Morso cambiato di recente: possibile riassorbimento attivo; controllo ravvicinato (B670, B715, livello 4).');
   return A }
